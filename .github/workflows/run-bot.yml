@@ -1,0 +1,36 @@
+name: Run Patch Lib Bot
+
+on:
+  # Har 10 minute me trigger — concurrency group ke wajah se ek time par
+  # sirf ek run chalta hai, isliye bot 24/7 lagatar chalta hai.
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: patch-lib-bot
+  cancel-in-progress: false
+
+jobs:
+  run-bot:
+    runs-on: ubuntu-latest
+    # GitHub ka limit 6 ghante; 357 min = 5 ghante 57 minute — phir agla
+    # queued run turant start hoga = bot har 5:57 par automatic restart
+    timeout-minutes: 357
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run bot
+        run: python patch_lib_bot.py --bot
